@@ -49,6 +49,20 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Normalize GHCR image owner
+        id: image
+        shell: bash
+        env:
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          owner="${REPOSITORY_OWNER,,}"
+          if [[ ! "$owner" =~ ^[a-z0-9]+([.-][a-z0-9]+)*$ ]]; then
+            echo "Invalid GHCR owner after lowercase normalization: $owner" >&2
+            exit 1
+          fi
+          echo "owner=$owner" >> "$GITHUB_OUTPUT"
+
       - name: Checkout YuzAI repository
         uses: actions/checkout@v4
 
@@ -83,8 +97,8 @@ jobs:
           provenance: true
           sbom: true
           tags: |
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.owner }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.owner }}/${{ env.IMAGE_NAME }}:latest
           labels: |
             org.opencontainers.image.title=YuzAI RAGFlow
             org.opencontainers.image.description=RAGFlow built from the official upstream source for YuzAI
