@@ -74,6 +74,15 @@ jobs:
           path: ragflow-src
           fetch-depth: 1
 
+      - name: Apply architecture-aware office_oxide build fix
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C ragflow-src apply --check \
+            "$GITHUB_WORKSPACE/docker/ragflow/patches/0001-provision-office-oxide-native-library.patch"
+          git -C ragflow-src apply \
+            "$GITHUB_WORKSPACE/docker/ragflow/patches/0001-provision-office-oxide-native-library.patch"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
